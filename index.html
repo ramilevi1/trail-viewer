@@ -243,14 +243,28 @@
         </div>
       </div>
 
-      <button
-        type="button"
-        onclick="triggerFilePicker()"
-        class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-emerald-950/60 border border-emerald-400/30 transition-all cursor-pointer shrink-0"
-      >
-        <i data-lucide="folder-open" class="w-4 h-4"></i>
-        <span>Choose .GPX File</span>
-      </button>
+      <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto shrink-0">
+        <button
+          id="navToTrailBannerBtn"
+          type="button"
+          onclick="navigateToTrailStart()"
+          disabled
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-40 disabled:pointer-events-none active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-sky-950/60 border border-sky-400/30 transition-all cursor-pointer"
+          title="Open Google Maps turn-by-turn directions to the start of this trail"
+        >
+          <i data-lucide="navigation-2" class="w-4 h-4"></i>
+          <span>Navigate to Trail</span>
+        </button>
+
+        <button
+          type="button"
+          onclick="triggerFilePicker()"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-emerald-950/60 border border-emerald-400/30 transition-all cursor-pointer"
+        >
+          <i data-lucide="folder-open" class="w-4 h-4"></i>
+          <span>Choose .GPX File</span>
+        </button>
+      </div>
     </section>
 
     <!-- Telemetry Metrics Grid -->
@@ -280,27 +294,27 @@
       </div>
 
       <div class="rounded-2xl bg-slate-900/80 border border-slate-800/90 p-3.5">
-      <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto shrink-0">
-        <button
-          id="navToTrailBannerBtn"
-          type="button"
-          onclick="navigateToTrailStart()"
-          disabled
-          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-40 disabled:pointer-events-none active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-sky-950/60 border border-sky-400/30 transition-all cursor-pointer"
-          title="Open Google Maps turn-by-turn directions to the start of this trail"
-        >
-          <i data-lucide="navigation-2" class="w-4 h-4"></i>
-          <span>Navigate to Trail</span>
-        </button>
+        <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+          <span>Min / Max Elev</span>
+          <i data-lucide="mountain" class="w-3.5 h-3.5 text-sky-400"></i>
+        </div>
+        <div id="statMinMax" class="text-sm sm:text-base font-bold font-mono text-white mt-0.5">-- / -- m</div>
+      </div>
 
-        <button
-          type="button"
-          onclick="triggerFilePicker()"
-          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-emerald-950/60 border border-emerald-400/30 transition-all cursor-pointer"
-        >
-          <i data-lucide="folder-open" class="w-4 h-4"></i>
-          <span>Choose .GPX File</span>
-        </button>
+      <div class="rounded-2xl bg-slate-900/80 border border-slate-800/90 p-3.5">
+        <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+          <span>Trackpoints</span>
+          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-violet-400"></i>
+        </div>
+        <div id="statPoints" class="text-lg sm:text-xl font-bold font-mono text-white">0</div>
+      </div>
+
+      <div class="rounded-2xl bg-slate-900/80 border border-slate-800/90 p-3.5">
+        <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
+          <span>Segments</span>
+          <i data-lucide="git-branch" class="w-3.5 h-3.5 text-teal-400"></i>
+        </div>
+        <div id="statSegments" class="text-lg sm:text-xl font-bold font-mono text-white">0</div>
       </div>
     </section>
 
