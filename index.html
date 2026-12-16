@@ -280,27 +280,27 @@
       </div>
 
       <div class="rounded-2xl bg-slate-900/80 border border-slate-800/90 p-3.5">
-        <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
-          <span>Min / Max Elev</span>
-          <i data-lucide="mountain" class="w-3.5 h-3.5 text-sky-400"></i>
-        </div>
-        <div id="statMinMax" class="text-sm sm:text-base font-bold font-mono text-white mt-0.5">-- / -- m</div>
-      </div>
+      <div class="flex flex-col sm:flex-row items-center gap-2.5 w-full sm:w-auto shrink-0">
+        <button
+          id="navToTrailBannerBtn"
+          type="button"
+          onclick="navigateToTrailStart()"
+          disabled
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-40 disabled:pointer-events-none active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-sky-950/60 border border-sky-400/30 transition-all cursor-pointer"
+          title="Open Google Maps turn-by-turn directions to the start of this trail"
+        >
+          <i data-lucide="navigation-2" class="w-4 h-4"></i>
+          <span>Navigate to Trail</span>
+        </button>
 
-      <div class="rounded-2xl bg-slate-900/80 border border-slate-800/90 p-3.5">
-        <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
-          <span>Trackpoints</span>
-          <i data-lucide="map-pin" class="w-3.5 h-3.5 text-violet-400"></i>
-        </div>
-        <div id="statPoints" class="text-lg sm:text-xl font-bold font-mono text-white">0</div>
-      </div>
-
-      <div class="rounded-2xl bg-slate-900/80 border border-slate-800/90 p-3.5">
-        <div class="flex items-center justify-between text-xs text-slate-400 mb-1">
-          <span>Segments</span>
-          <i data-lucide="git-branch" class="w-3.5 h-3.5 text-teal-400"></i>
-        </div>
-        <div id="statSegments" class="text-lg sm:text-xl font-bold font-mono text-white">0</div>
+        <button
+          type="button"
+          onclick="triggerFilePicker()"
+          class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-semibold text-sm shadow-lg shadow-emerald-950/60 border border-emerald-400/30 transition-all cursor-pointer"
+        >
+          <i data-lucide="folder-open" class="w-4 h-4"></i>
+          <span>Choose .GPX File</span>
+        </button>
       </div>
     </section>
 
@@ -402,11 +402,41 @@
             type="button"
             onclick="navigateToTrailStart()"
             disabled
-            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:pointer-events-none text-white border border-emerald-400/40 text-xs font-semibold transition-all cursor-pointer shadow-md"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 disabled:opacity-40 disabled:pointer-events-none text-white border border-sky-400/40 text-xs font-semibold transition-all cursor-pointer shadow-md"
             title="Open Google Maps turn-by-turn directions to the start of this trail"
           >
-            <i data-lucide="map-pinned" class="w-3.5 h-3.5 text-white"></i>
+            <i data-lucide="navigation-2" class="w-3.5 h-3.5 text-white"></i>
             <span>Navigate to Trail</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live GPS Telemetry Bar -->
+      <div id="gpsStatusBar" class="hidden px-4 py-2.5 bg-sky-950/60 border-b border-sky-500/30 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-sky-400 animate-ping"></span>
+          <span id="gpsStatusText" class="font-medium text-sky-200">Acquiring GPS signal...</span>
+        </div>
+        <div id="gpsNavMetrics" class="font-mono text-sky-300 text-[11px]"></div>
+      </div>
+
+      <!-- GPS Diagnostic Box (shown if browser/iframe blocks geolocation) -->
+      <div id="gpsDiagnosticBox" class="hidden px-4 py-3 bg-rose-950/70 border-b border-rose-500/40 text-xs text-rose-100 space-y-2">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-center gap-2 font-bold text-rose-300">
+            <i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i>
+            <span id="gpsDiagTitle">Browser Blocked Hardware GPS</span>
+          </div>
+          <button type="button" onclick="dismissGpsDiagnostic()" class="text-rose-300 hover:text-white px-1.5 py-0.5 rounded cursor-pointer">✕</button>
+        </div>
+        <p id="gpsDiagDetail" class="text-rose-200/90 leading-relaxed"></p>
+        <div class="flex flex-wrap items-center gap-2 pt-1">
+          <button
+            type="button"
+            onclick="startGpsTracking(false)"
+            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-semibold text-xs cursor-pointer"
+          >
+            Retry Low-Accuracy GPS
           </button>
         </div>
       </div>
@@ -838,11 +868,15 @@
       document.getElementById('statLoss').textContent = `-${Math.round(trackData.lossM)} m`;
       document.getElementById('statMinMax').textContent = `${Math.round(trackData.minEle)} / ${Math.round(trackData.maxEle)} m`;
       document.getElementById('statPoints').textContent = trackData.points.length.toLocaleString();
+      document.getElementById('statSegments').textContent = String(trackData.segmentsCount);
+
       // Enable Export, Clear & Navigate to Trail Buttons
       document.getElementById('exportGpxBtn').disabled = false;
       document.getElementById('clearTrackBtn').disabled = false;
       const navToTrailBtn = document.getElementById('navToTrailBtn');
       if (navToTrailBtn) navToTrailBtn.disabled = false;
+      const navToTrailBannerBtn = document.getElementById('navToTrailBannerBtn');
+      if (navToTrailBannerBtn) navToTrailBannerBtn.disabled = false;
 
       renderMapRoute(trackData);
       renderElevationChart(trackData);
@@ -1018,6 +1052,8 @@
       document.getElementById('clearTrackBtn').disabled = true;
       const navToTrailBtn = document.getElementById('navToTrailBtn');
       if (navToTrailBtn) navToTrailBtn.disabled = true;
+      const navToTrailBannerBtn = document.getElementById('navToTrailBannerBtn');
+      if (navToTrailBannerBtn) navToTrailBannerBtn.disabled = true;
       document.getElementById('hoverReadout').classList.add('hidden');
 
       const svg = d3.select('#elevationSvg');
